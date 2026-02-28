@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BIixyz IA - AI Assistant</title>
+    
+    <!-- Favicon & Icons -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🤖</text></svg>">
+    
+    <!-- Meta untuk sharing -->
+    <meta property="og:title" content="BIixyz IA">
+    <meta property="og:description" content="Asisten AI Pribadi Anda">
+    <meta property="og:type" content="website">
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #667eea;
+            --secondary: #764ba2;
+            --dark: #0f0f1a;
+            --card: #1a1a2e;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--dark);
+            color: white;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            padding: 20px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 20px;
+            margin-bottom: 20px;
+        }
+
+        .logo-container {
+            position: relative;
+            display: inline-block;
+        }
+
+        .logo-img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            border: 4px solid white;
+            object-fit: cover;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .logo-img:hover {
+            transform: scale(1.1);
+        }
+
+        .edit-badge {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            background: white;
+            color: var(--primary);
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        h1 {
+            margin-top: 10px;
+            font-size: 2rem;
+        }
+
+        .subtitle {
+            opacity: 0.9;
+            font-size: 0.9rem;
+        }
+
+        /* Chat Area */
+        .chat-box {
+            flex: 1;
+            background: var(--card);
+            border-radius: 20px;
+            padding: 20px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            object-fit: cover;
+            flex-shrink: 0;
+        }
+
+        .bubble {
+            max-width: 70%;
+            padding: 15px 20px;
+            border-radius: 20px;
+            line-height: 1.5;
+        }
+
+        .message:not(.user) .bubble {
+            background: rgba(255,255,255,0.1);
+            border-bottom-left-radius: 5px;
+        }
+
+        .message.user .bubble {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-bottom-right-radius: 5px;
+        }
+
+        .source {
+            font-size: 0.75rem;
+            opacity: 0.7;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 1px solid rgba(255,255,255,0.2);
+        }
+
+        .quick-replies {
+            display: flex;
+            gap: 8px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .quick-btn {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            color: white;
+            padding: 6px 14px;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .quick-btn:hover {
+            background: white;
+            color: var(--primary);
+        }
+
+        /* Input Area */
+        .input-area {
+            display: flex;
+            gap: 10px;
+            background: var(--card);
+            padding: 15px;
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        #userInput {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        #userInput::placeholder {
+            color: rgba(255,255,255,0.5);
+        }
+
+        .send-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .send-btn:hover {
+            transform: scale(1.1);
+        }
+
+        /* Typing */
+        .typing {
+            display: none;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .typing.active {
+            display: flex;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 4px;
+        }
+
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite;
+        }
+
+        .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+        .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        /* Hidden file input */
+        #fileInput {
+            display: none;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .container { padding: 10px; }
+            h1 { font-size: 1.5rem; }
+            .bubble { max-width: 85%; }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(255,255,255,0.2);
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo-container">
+                <!-- GANTI FOTO: Upload foto ke imgbb.com lalu ganti src di bawah -->
+                <img src="https://i.ibb.co/8gBQZzD/placeholder-avatar.jpg" 
+                     alt="BIixyz IA" 
+                     class="logo-img" 
+                     id="mainLogo"
+                     onclick="document.getElementById('fileInput').click()">
+                <div class="edit-badge" onclick="document.getElementById('fileInput').click()">📷</div>
+                <input type="file" id="fileInput" accept="image/*" onchange="changePhoto(this)">
+            </div>
+            <h1>BIixyz IA</h1>
+            <p class="subtitle">Asisten AI Pribadi Anda • biixyz.github.io</p>
+        </div>
+
+        <!-- Chat -->
+        <div class="chat-box" id="chatBox">
+            <div class="message">
+                <img src="https://i.ibb.co/8gBQZzD/placeholder-avatar.jpg" 
+                     class="avatar" 
+                     id="botAvatar">
+                <div class="bubble">
+                    <p>Halo! Saya BIixyz IA. Saya bisa menjawab pertanyaan apa saja dengan lengkap dan mudah dipahami. Langsung tanyakan saja! 😊</p>
+                    <div class="quick-replies">
+                        <button class="quick-btn" onclick="quickAsk('Apa itu AI?')">Apa itu AI?</button>
+                        <button class="quick-btn" onclick="quickAsk('Kenapa langit biru?')">Kenapa langit biru?</button>
+                        <button class="quick-btn" onclick="quickAsk('Bantu soal matematika')">Soal Matematika</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Typing Indicator -->
+        <div class="typing" id="typing">
+            <img src="https://i.ibb.co/8gBQZzD/placeholder-avatar.jpg" class="avatar" style="width: 35px; height: 35px;">
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <!-- Input -->
+        <div class="input-area">
+            <input type="text" 
+                   id="userInput" 
+                   placeholder="Tanyakan apa saja..." 
+                   onkeypress="if(event.key==='Enter') sendMessage()">
+            <button class="send-btn" onclick="sendMessage()">➤</button>
+        </div>
+    </div>
+
+    <script>
+        // Simpan foto di localStorage
+        let userPhoto = localStorage.getItem('biixyz_photo') || 'https://i.ibb.co/8gBQZzD/placeholder-avatar.jpg';
+
+        // Load foto saat startup
+        window.onload = function() {
+            if (localStorage.getItem('biixyz_photo')) {
+                updateAllPhotos(localStorage.getItem('biixyz_photo'));
+            }
+        };
+
+        // Ganti foto
+        function changePhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const photoUrl = e.target.result;
+                    localStorage.setItem('biixyz_photo', photoUrl);
+                    updateAllPhotos(photoUrl);
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        // Update semua foto
+        function updateAllPhotos(url) {
+            document.getElementById('mainLogo').src = url;
+            document.getElementById('botAvatar').src = url;
+            document.querySelector('.typing img').src = url;
+        }
+
+        // Database Pengetahuan
+        const knowledge = {
+            'ai': {
+                answer: 'AI (Artificial Intelligence) adalah kecerdasan buatan yang memungkinkan komputer belajar dan mengambil keputusan seperti manusia.',
+                source: 'IBM - What is AI?',
+                simple: 'Sederhananya: AI seperti otak robot yang bisa belajar dari pengalaman.'
+            },
+            'langit biru': {
+                answer: 'Langit terlihat biru karena molekul di atmosfer menyebar cahaya biru lebih banyak dari warna lain.',
+                source: 'NASA Science',
+                simple: 'Cahaya matahari putih tapi saat masuk ke bumi, warna biru yang paling menyebar ke segala arah.'
+            },
+            'bumi bulat': {
+                answer: 'Bumi bulat karena gravitasi menarik massa ke pusat secara merata selama miliaran tahun.',
+                source: 'National Geographic',
+                simple: 'Gravitasi seperti magnet besar yang menarik segala arah, membentuk bola sempurna.'
+            },
+            'matematika': {
+                answer: 'Saya bisa membantu berbagai soal matematika. Ketik soal Anda (contoh: 2+2, luas lingkaran, dll)',
+                source: 'BIixyz Math Engine',
+                simple: 'Tulis soalnya, saya akan hitung dan jelaskan langkah demi langkah.'
+            },
+            'default': {
+                answer: 'Saya akan menjawab berdasarkan pengetahuan saya. Berikut penjelasan sederhananya:',
+                source: 'BIixyz IA Database',
+                simple: 'Saya menggunakan berbagai sumber terpercaya untuk memberikan jawaban terbaik.'
+            }
+        };
+
+        function sendMessage() {
+            const input = document.getElementById('userInput');
+            const text = input.value.trim();
+            
+            if (!text) return;
+
+            // Tambah pesan user
+            addMessage(text, true);
+            input.value = '';
+
+            // Show typing
+            document.getElementById('typing').classList.add('active');
+            document.getElementById('chatBox').scrollTop = document.getElementById('chatBox').scrollHeight;
+
+            // Delay respons
+            setTimeout(() => {
+                document.getElementById('typing').classList.remove('active');
+                const response = generateResponse(text);
+                addMessage(response, false);
+            }, 1000 + Math.random() * 1000);
+        }
+
+        function addMessage(text, isUser) {
+            const chatBox = document.getElementById('chatBox');
+            const msgDiv = document.createElement('div');
+            msgDiv.className = 'message ' + (isUser ? 'user' : '');
+            
+            const avatar = isUser ? 
+                'https://ui-avatars.com/api/?name=User&background=667eea&color=fff' :
+                (localStorage.getItem('biixyz_photo') || userPhoto);
+            
+            msgDiv.innerHTML = `
+                <img src="${avatar}" class="avatar">
+                <div class="bubble">
+                    <p>${formatText(text)}</p>
+                    ${!isUser ? `
+                        <div class="quick-replies">
+                            <button class="quick-btn" onclick="quickAsk('Jelaskan lebih detail')">Detail?</button>
+                            <button class="quick-btn" onclick="quickAsk('Contohnya?')">Contoh?</button>
+                            <button class="quick-btn" onclick="quickAsk('Pertanyaan lain')">Lainnya?</button>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+            
+            chatBox.appendChild(msgDiv);
+            chatBox.scrollTop = chatBox.scrollHeight;
+            
+            // Simpan chat history
+            saveHistory(text, isUser);
+        }
+
+        function generateResponse(input) {
+            const lower = input.toLowerCase();
+            let data = knowledge['default'];
+            
+            for (let key in knowledge) {
+                if (lower.includes(key)) {
+                    data = knowledge[key];
+                    break;
+                }
+            }
+
+            // Cek soal matematika
+            if (/[\d\+\-\*\/]/.test(input) && input.length < 50) {
+                try {
+                    const result = eval(input.replace(/[^0-9\+\-\*\/\(\)\.]/g, ''));
+                    return `Hasil: ${result}<br><br>📖 Penjelasan: Operasi matematika dikerjakan sesuai urutan (kali/bagi dulu, tambah/kurang kemudian).<br><br>📚 Sumber: Kalkulasi Real-time`;
+                } catch(e) {}
+            }
+
+            return `${data.answer}<br><br>📖 Penjelasan Sederhana: ${data.simple}<br><br>📚 Sumber: ${data.source}`;
+        }
+
+        function formatText(text) {
+            return text.replace(/\n/g, '<br>');
+        }
+
+        function quickAsk(text) {
+            document.getElementById('userInput').value = text;
+            sendMessage();
+        }
+
+        function saveHistory(text, isUser) {
+            let history = JSON.parse(localStorage.getItem('biixyz_chat') || '[]');
+            history.push({ text, isUser, time: new Date().toISOString() });
+            localStorage.setItem('biixyz_chat', JSON.stringify(history.slice(-50))); // Simpan 50 pesan terakhir
+        }
+
+        // Auto-focus input
+        document.getElementById('userInput').focus();
+    </script>
+</body>
+</html>
